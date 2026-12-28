@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vad kan jag laga?</title>
-<meta name="claude:search" content="En svensk receptapp där man söker och bockar av varorna man har hemma och ser vilka rätter som går att laga. De ibockade varorna ställer sig som tecknade figurer i ett rött kylskåp på senapsgul botten. Rätterna sorteras efter hur lite som saknas, och det som fattas kan läggas på en inköpslista. Man kan spara favoriter och planera en veckomeny. Kallas även kylskåpsapp, receptgenerator, matplanerare eller töm kylen.">
+<meta name="claude:search" content="En svensk receptapp där man söker och bockar av varorna man har hemma och ser vilka rätter som går att laga. De ibockade varorna ställer sig som tecknade figurer i ett rött kylskåp på senapsgul botten, och rätterna visas med foton. Rätterna sorteras efter hur lite som saknas, och det som fattas kan läggas på en inköpslista. Man kan spara favoriter och planera en veckomeny. Kallas även kylskåpsapp, receptgenerator, matplanerare eller töm kylen.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b0a16);--ink:light-dark(#2b0b1e,#fbeaf1);--mute:light-dark(#6a4659,#cba9bb);--line:light-dark(#e9dbe2,#472a3d);--band:light-dark(#ffc629,#2c1124);--panel:light-dark(#fff,#1f0c19);--tint:light-dark(#fff0c2,#3a1c2f);--beet:light-dark(#b3124a,#ff86ad);--onbeet:light-dark(#fff,#2b0b1e)}
@@ -101,8 +101,13 @@ nav b{font-weight:700}nav b:empty{display:none}
 .tip .b{background:var(--onbeet);color:var(--beet)}
 .grp{margin-bottom:30px}.grp>h3{font-size:22px;margin-bottom:10px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
-.rec{display:flex;flex-direction:column;width:100%;height:100%;gap:8px;padding:14px 14px 12px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--line)}
-.now .rec{background:light-dark(#ffc629,#4a2039);box-shadow:none}
+.rec{display:flex;flex-direction:column;width:100%;height:100%;gap:8px;padding:0 0 12px;border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 2px var(--line)}
+.rec>:not(.ph){margin-inline:14px}.now .rec{background:light-dark(#ffc629,#4a2039);box-shadow:none}
+.ph{display:block;aspect-ratio:8/5;flex:none;background:var(--tint);overflow:hidden}.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph.no{display:flex;align-items:center;justify-content:center;gap:4%}.rec .ph.no svg,dialog .ph.no svg{width:20%;height:auto;max-width:84px}
+dialog>.ph{aspect-ratio:16/9}.cr{font-size:14px;color:var(--mute);padding:8px 18px 0}.cr:empty{display:none}
+.cr a,.src a{color:inherit;text-underline-offset:3px}.day>div{position:relative}.day>div:has(>.ph){padding-right:100px;min-height:88px}.day .ph{position:absolute;right:0;top:0;width:88px;aspect-ratio:1;border-radius:12px}@media(min-width:700px){.day>div:has(>.ph){padding-right:150px}.day .ph{width:132px;aspect-ratio:4/3}}
+.src{margin-top:14px;font-size:14px;color:var(--mute)}.src summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:4px}.src li{padding:3px 0;overflow-wrap:anywhere}
 .rec .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .rec .top span{flex:none;font-size:15px}
 .rec .ps{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto}
@@ -157,6 +162,7 @@ nav b{font-weight:700}nav b:empty{display:none}
       <p id="aim" role="status"></p>
     </div>
     <p class="note">Salt, peppar och vatten räknar appen med att du har. Den håller inte koll på allergier, så läs på förpackningen om någon är känslig.</p>
+    <details class="src"><summary>Bildkällor</summary><p>Fotona är beskurna. Några visar en liknande rätt, och det står i receptet.</p><ul id="cl"></ul></details>
   </section>
   <section id="vy-vecka" class="wk" aria-label="Veckomeny">
     <h2>Veckomeny</h2>
@@ -446,6 +452,96 @@ const R=[
 ['Scones',25,'k','mjol 5 dl, bakpulver 3 tsk, smor 75 g, mjolk/yoghurt 2 dl, ?ost 1 dl','Sätt ugnen på 225 grader.|Blanda mjöl, bakpulver och lite salt. Nyp i smöret.|Rör snabbt ihop med mjölken och platta ut till två kakor. Skåra ett kryss i varje.|Grädda i 12 till 15 minuter och bryt i bitar.',8,'bitar']
 ].map(([n,t,k,i,s,p=4,u='portioner'])=>({n,t,k,p,u,s:s.split('|'),L:i.split(', ').map(x=>{const m=x.match(/^(\??)([a-z/]+)(?: ([\d.]+) (.+))?$/);return{opt:!!m[1],ids:m[2].split('/'),q:+m[3]||0,u:m[4]||''}})}));
 
+/* ---------- Foton: l = egen fil i foto/ [fil, liknande rätt], w = Wikimedia Commons [sökväg, fotograf, licens, liknande rätt] ---------- */
+const FOTO={
+"Pannkakor":{"l":["glutenfree-pfannkuchen",0]},
+"Pasta carbonara":{"l":["carbonara",0]},
+"Spagetti och köttfärssås":{"l":["bolognese-sauce",0],"w":["4/4d/Spaghetti_bolognese_%28hozinja%29_%28cropped%29.jpg","hozinja","CC BY 2.0",0]},
+"Korvstroganoff":{"l":["korv-stroganoff",0]},
+"Shakshuka":{"l":["shakshouka-02",0]},
+"Krämig kycklingcurry":{"l":["butter-chicken-masala",0]},
+"Quesadillas":{"l":["quesadilla",0]},
+"Ugnspannkaka":{"l":["kropsua",0]},
+"Stekt ris med ägg":{"l":["arroz-chaufa-2",0]},
+"Potatis- och purjolökssoppa":{"l":["potato-leek-soup",0]},
+"Varma mackor":{"l":["croque-monsieur",0]},
+"Snabb tortillapizza":{"l":["wholemeal-pizza",1]},
+"Lasagne":{"l":["lasagna",0]},
+"Mac and cheese":{"l":["aelplermagronen",1],"w":["9/9b/Flickr_stuart_spivack_173603796--Macaroni_and_cheese.jpg","Stuart Spivack","CC BY-SA 2.0",0]},
+"Chiligryta med bönor":{"l":["lenten-chili",0]},
+"Kyckling och potatis i ugn":{"l":["lemon-and-oregano-chicken-traybake",0]},
+"Tofuwok med ris":{"l":["mapo-tofu",1]},
+"Kikärtsgryta med spenat":{"l":["fall-vegetable-and-chickpea-curry",1]},
+"Ugnsrostade rotfrukter med fetaost":{"l":["sweet-potato-fries",1]},
+"Havregrynsgröt":{"l":["hearty-breakfast-oatmeal-00",0]},
+"Kylskåpsgröt med bär":{"l":["overnight-oats",0]},
+"Bananpannkakor":{"l":["oatmeal-pancakes",1],"w":["d/d7/Banana_on_pancake.jpg","Brandon Martin-Anderson","CC BY-SA 2.0",0]},
+"Smoothie med banan och bär":{"l":["blueberry-smoothie",0]},
+"Fattiga riddare":{"l":["french-toast",0]},
+"Kladdkaka":{"l":["chocolate-cake",1],"w":["e/e9/Kladdkaka_with_cream.jpg","ulfveronica0 (Veronika Olsson)","CC0",0]},
+"Chokladbollar":{"l":["brigadeiro",1],"w":["2/2c/Chokladbollar.jpg","Stefan w","CC BY 2.5",0]},
+"Fiskgratäng":{"l":["portuguese-creamy-cod",0]},
+"Kycklingsallad med krutonger":{"l":["csalad",1]},
+"Potatisomelett":{"l":["spanish-tortilla",0]},
+"Kesoplättar":{"l":["pancake",1]},
+"Sockerkaka":{"l":["yogurt-cake",1]},
+"Havrekakor":{"l":["banana-oatmeal-cookies",1]},
+"Potatisgratäng":{"l":["cheesy-ham-and-potato-bake",1],"w":["2/2a/Gratin_dauphinois.jpg","Ludovic Péron","CC BY-SA 3.0",0]},
+"Raggmunk":{"l":["roesti",1],"w":["c/c9/Raggmunk_med_fl%C3%A4sk.jpg","Mikaela Börjesson","CC BY-SA 4.0",0]},
+"Pytt i panna":{"l":["country-skillet",1],"w":["9/91/Pyttipanna.JPG","Skivsamlare","CC BY-SA 3.0",0]},
+"Kycklingsoppa med nudlar":{"l":["japanese-noodle-soup",1],"w":["8/86/Chicken_Noodle_Soup_US.jpg","Nichijyou123","CC BY-SA 4.0",0]},
+"Kokosgryta med räkor":{"l":["shrimpcreole-mitchmarq42",1],"w":["8/87/Goan_Prawn_Curry-Goa_goa-IMG_07.jpg","Jhuma Datta","CC BY-SA 4.0",0]},
+"Ostomelett":{"w":["7/7e/Omelet_With_Fixings.jpg","Stripey the crab","CC BY-SA 3.0",0]},
+"Röd linssoppa":{"w":["a/ab/Red_lentil_soup_bowl.jpg","jules","CC BY 2.0",0]},
+"Tacos":{"w":["8/8a/Ground_Beef_Crispy_Tacos.jpg","BOSTON66","CC BY-SA 4.0",0]},
+"Ugnsbakad lax med potatis":{"w":["7/79/Flickr_-_cyclonebill_-_Varmr%C3%B8get_laks_med_kartofler_og_tzatziki.jpg","cyclonebill","CC BY-SA 2.0",0]},
+"Tomatsoppa":{"w":["d/d2/Tomato_soup_at_restaurant_Treffi_Pub.jpg","JIP","CC BY-SA 4.0",0]},
+"Pasta med pesto och tomat":{"w":["0/05/Vegan_Avocado_Pesto_Pasta_%287891158180%29.jpg","tomatoes and friends","CC BY 2.0",0]},
+"Krämig tonfiskpasta":{"w":["a/a4/Pasta_with_tuna%2C_squash%2C_tomatoes_and_philadelphia_%285896331175%29.jpg","Luca Nebuloni","CC BY 2.0",0]},
+"Halloumi med couscous":{"w":["b/b9/Couscous_and_lentil_salad_%283658113458%29.jpg","Karen and Brad Emerson","CC BY 2.0",1]},
+"Vit fisk med tomat och oliver":{"w":["8/8a/Liat_Portal_for_Foodie_Disorder_-_Moroccan_Fish_with_Paprika%2C_Cumin%2C_and_Peppers.jpg","HaJunkiyada","CC BY-SA 4.0",1]},
+"Grekisk sallad":{"w":["5/5f/Greek_Salad_Choriatiki.jpg","zone41 (Flickr)","CC BY 2.0",0]},
+"Kycklingwok med nudlar":{"w":["7/77/Chicken_noodle_stir_fry_%281027271537%29.jpg","Father.Jack","CC BY 2.0",0]},
+"Köttbullar och potatismos":{"w":["d/dc/Swedish_Meatballs_IKEA_Kota_Baru_Parahyangan.jpg","Vincenty846","CC BY-SA 4.0",0]},
+"Zucchiniplättar med yoghurt":{"w":["3/3a/Zucchini_%26_feta_fritters_%287804257920%29.jpg","Nicole Bratt","CC BY-SA 2.0",0]},
+"Bakad potatis med tonfiskröra":{"w":["4/4e/Baked_potato_with_tuna%2C_sweetcorn_and_mayonnaise_-_Waitrose_caf%C3%A9%2C_Worthing_2025-12-11.jpg","Andy Li","CC0",0]},
+"Krämig svamppasta":{"w":["8/84/Pasta_of_the_Day.jpg","Nikchick","CC BY-SA 2.0",0]},
+"Räkpasta med vitlök och chili":{"w":["3/31/Pasta_shrimp_peapods.jpg","Jon Sullivan","Public domain",1]},
+"Broccoli- eller blomkålssoppa":{"w":["6/68/Cream_of_broccoli_soup.jpg","Alpha","CC BY-SA 2.0",0]},
+"Fiskpinnar med kall sås":{"w":["2/28/Fish_sticks_dinner.JPG","Mateusz Giełczyński","CC BY-SA 3.0",0]},
+"Nudlar med jordnötssås":{"w":["f/f5/Vegan_Peanut_Cold_Noodles_with_Cucumbers_%286002018387%29.jpg","tomatoes and friends","CC BY 2.0",0]},
+"Kålgryta med färs":{"w":["c/c6/Cabbage_casserole_or_kaalilaatikko.jpg","Kotivalo","CC0",1]},
+"Fläskpanna med champinjoner":{"w":["0/05/Pilzrahmbraten_Kneitinger.jpg","Benreis","CC BY-SA 4.0",1]},
+"Korv med potatissallad":{"w":["b/b6/P%C3%B8lser_med_kartoffelsalat.jpg","cyclonebill","CC BY-SA 2.0",0]},
+"Äggröra på rostat bröd":{"w":["c/c2/-2012-12-05_Scrambled_eggs_on_toast%2C_Trimingham%2C_Norfolk.JPG","Kolforn","CC BY-SA 4.0",0]},
+"Äppelsmulpaj":{"w":["0/0a/Blackberry_and_apple_crumble_at_Black_Horse_Inn%2C_Nuthurst_West_Sussex_England_1.jpg","Acabashi","CC BY-SA 4.0",0]},
+"Svamprisotto":{"w":["6/68/-2019-12-22_Mushroom_Risotto_with_onion_and_herbs_finished_with_Parmesan_and_Mushroom%2C_Trimingham.JPG","Kolforn","CC BY-SA 4.0",0]},
+"Hamburgare":{"w":["4/4b/Two_homemade_hamburgers_with_egg_on_a_plate.jpg","Horacio Cambeiro","CC BY-SA 3.0",0]},
+"Gnocchi med spenat och grädde":{"w":["6/62/Buffalo_Ricotta_Gnocchi_with_toasted_Agassiz_hazelnuts%2C_blue_cheese%2C_white_wine_and_North_Arm_Farm_spinach_%285895883294%29.jpg","Ruth Hartnup","CC BY 2.0",1]},
+"Pastasallad":{"w":["e/e1/Pasta_salad_closeup.JPG","Brynn","CC BY-SA 3.0",0]},
+"Morotssoppa med ingefära":{"w":["f/f5/Carrot_soup_spoon.jpg","jules / stone soup","CC BY 2.0",0]},
+"Spenatcurry med halloumi":{"w":["b/b5/Palak_Paneer_at_WCI_2023.jpg","Koshur","CC BY-SA 4.0",1]},
+"Kycklingwraps":{"w":["5/5d/Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg","Andy Li","CC0",0]},
+"Laxpasta med citron":{"w":["0/08/Pasta_met_zalm_en_rucola.jpg","Jw2c","Public domain",0]},
+"Risskål med stekt lax":{"w":["c/c8/Salmon_%26_Tuna_Poke_Bowl_%28M%29_with_Spicy_Mayo_sauce_-_Kitokito_2025-04-25.jpg","Andy Li","CC0",1]},
+"Falukorv i ugn med mos":{"w":["b/b4/Bangers_and_Mash.jpg","PapiPijuan","CC BY-SA 4.0",1]},
+"Auberginegratäng":{"w":["1/15/Eggplant_parmesan_%283849722245%29.jpg","Karen and Brad Emerson","CC BY 2.0",0]},
+"Ostpaj":{"w":["b/b2/Coronation_Quiche%2C_May_2023_03.jpg","No Swan So Fine","CC BY-SA 4.0",0]},
+"Kikärtsbiffar":{"w":["2/25/Falafel_%2849728839526%29.jpg","やましこ","CC BY-SA 2.0",0]},
+"Burritoskål":{"w":["4/43/Mi_Pueblito_El_Centro_-_December_2022_-_Sarah_Stierch_05.jpg","Missvain (Sarah Stierch)","CC BY 4.0",0]},
+"Yoghurt med rostade havregryn":{"w":["3/37/Granola_and_yogurt_-_Bubbles_%2B_Brunch_2018_-_Sarah_Stierch_02.jpg","Missvain (Sarah Stierch)","CC0",0]},
+"Avokadomacka med ägg":{"w":["c/c9/Spicy_Avocado_%26_Poached_Egg_Toast.jpg","Sannidhishetty","CC BY-SA 4.0",0]},
+"Banankaka":{"w":["5/55/Banana_bread_slices.jpg","Shisma","CC BY 4.0",0]},
+"Brownies":{"w":["3/3d/Dolly_Pardon%27s_Fabulously_Fudgy_Brownies_-_October_2023_-_Sarah_Stierch.jpg","Missvain (Sarah Stierch)","CC BY 4.0",0]},
+"Varma bär med glass":{"w":["3/30/Ice_cream_in_Turkey.jpg","E4024","CC BY-SA 4.0",1]},
+"Varm choklad":{"w":["9/92/Hot_chocolate_with_whipped_cream_and_dried_berries_%28Vegan%2C_KETO%2C_LCHF%2C_Low_Carb%2C_Gluten_free%2C_FIT%29_-_52774784724.jpg","Ewelina Podrez-Siama","CC BY 2.0",0]},
+"Scones":{"w":["a/a1/Lemon_Scones_%286849625315%29.jpg","Benson Kua","CC BY-SA 2.0",0]}
+};
+const WEB=!window.claude&&!/claude/.test(location.hostname); /* i Claude går bara egna filer att visa */
+const TH='https://thumb.wikimedia.org/wikipedia/commons/thumb/',NOWEB=new Set();
+const foto=n=>{const f=FOTO[n];if(!f)return null;if(f.w&&WEB&&!NOWEB.has(n)){const[p,by,lic,sim]=f.w,file=p.split('/').pop();return{src:`${TH}${p}/500px-${file}`,by,lic,sim,page:'https://commons.wikimedia.org/wiki/File:'+file}}return f.l?{src:`foto/${f.l[0]}.webp`,sim:f.l[1],by:'based.cooking',lic:'Public domain',page:'https://github.com/LukeSmithxyz/based.cooking'}:null};
+const licUrl=l=>{const m=l.match(/^CC (BY(?:-SA)?) ([\d.]+)/);return m?`https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/`:l==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':''};
+const credit=f=>`<a href="${esc(f.page)}" target="_blank" rel="noopener">${esc(f.by)}</a>, ${licUrl(f.lic)?`<a href="${licUrl(f.lic)}" target="_blank" rel="noopener">${esc(f.lic)}</a>`:'fritt att använda'}`;
 /* ---------- Tillstånd ---------- */
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -498,14 +594,19 @@ function cats(){const own=S.have.filter(i=>!M[i]),st=new Set([...document.queryS
 function sync(){document.querySelectorAll('input[data-a=tog]').forEach(e=>e.checked=has(e.dataset.id));document.querySelectorAll('#cats details').forEach(d=>{const b=[...d.querySelectorAll('input')];d.querySelector('summary span').textContent=`${b.filter(e=>e.checked).length} av ${b.length}`})}
 const HE=f=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5C3 12.5 1.5 9 1.5 6.5 1.5 2 7.5 1 10 5c2.5-4 8.5-3 8.5 1.5 0 2.5-1.5 6-8.5 11z" fill="${f}" stroke="currentColor" stroke-width="1.8"/></svg>`;
 const ps=r=>r.L.filter(l=>!l.opt||got(l)).map(l=>pic(got(l)||l.ids[0],got(l)?'':'no')).join('');
+const ph=r=>{const f=r.ai?null:foto(r.n);return f?`<span class="ph" data-n="${esc(r.n)}"><img src="${esc(f.src)}" alt="" loading="lazy" decoding="async" width="500" height="312"></span>`:`<span class="ph no">${r.L.filter(l=>!l.opt).slice(0,4).map(l=>pic(got(l)||l.ids[0])).join('')}</span>`};
+document.addEventListener('error',e=>{const b=e.target.tagName==='IMG'&&e.target.closest('.ph');if(!b)return;const n=b.dataset.n;if(NOWEB.has(n)||!FOTO[n]?.w||!WEB)delete FOTO[n];else NOWEB.add(n);document.querySelectorAll('.ph[data-n]').forEach(x=>{if(x.dataset.n===n)x.outerHTML=ph(find(n))});if(open?.n===n)$('cr').innerHTML=cap2(open)},true);
+const cap2=r=>{const f=r.ai?null:foto(r.n);return f?`${f.sim?'Fotot visar en liknande rätt. ':''}Foto: ${credit(f)}`:''};
+/* Byter innehåll men behåller redan laddade foton, så att de inte blinkar */
+const swap=(box,h)=>{const k={};box.querySelectorAll('.ph[data-n]').forEach(e=>k[e.dataset.n]=e);box.innerHTML=h;box.querySelectorAll('.ph[data-n]').forEach(e=>k[e.dataset.n]&&e.replaceWith(k[e.dataset.n]))};
 const need=m=>m.length?m.length>4?`Saknar ${m.length} varor`:'Saknar '+esc(and(m.map(l=>low(lname(l))))):'Du har allt';
-const rec=({r,m})=>`<button class="rec" data-a="open" data-n="${esc(r.n)}"><span class="top"><h3>${S.fav.includes(r.n)?HE('currentColor'):''}${esc(r.n)}</h3><span>${r.t} min</span></span><span class="ps">${ps(r)}</span><p>${need(m)}</p></button>`;
+const rec=({r,m})=>`<button class="rec" data-a="open" data-n="${esc(r.n)}">${ph(r)}<span class="top"><h3>${S.fav.includes(r.n)?HE('currentColor'):''}${esc(r.n)}</h3><span>${r.t} min</span></span><span class="ps">${ps(r)}</span><p>${need(m)}</p></button>`;
 const grp=(t,l,c='')=>l.length?`<div class="grp ${c}"><h3>${t}</h3><div class="list">${l.map(rec).join('')}</div></div>`:'';
 function weekly(){const w=week(),pl=w.filter(d=>W[d.k]&&find(W[d.k])),mi=[...new Set(pl.flatMap(d=>miss(find(W[d.k])).map(l=>l.ids[0])))],left=mi.filter(i=>!S.shop.includes(i));
   $('n4').textContent=pl.length||'';
   $('wt').textContent=!pl.length?'Välj en rätt per dag själv, eller låt appen fylla veckan med det du redan har hemma.':!mi.length?'Du har allt hemma till de planerade rätterna.':left.length?`Det saknas ${left.length} ${left.length>1?'varor':'vara'} till de planerade rätterna.`:'Allt som saknas ligger på inköpslistan.';
   $('wa').innerHTML=(pl.length<7?`<button class="b ${left.length?'g':''}" data-a="fill">${pl.length?'Fyll resten av veckan':'Fyll veckan åt mig'}</button>`:'')+(left.length?`<button class="b" data-a="buyw">Lägg ${left.length} ${left.length>1?'varor':'vara'} på inköpslistan</button>`:'')+(pl.length?'<button class="b g" data-a="clearw">Töm veckan</button>':'');
-  $('wd').innerHTML=w.map(d=>{const r=W[d.k]&&find(W[d.k]);return`<div class="day ${d.i?'':'idag'}"><b>${d.i?d.w:'I dag'}<small>${d.d}</small></b><div>${r?`<button class="dn" data-a="open" data-n="${esc(r.n)}">${esc(r.n)}</button><div class="ps">${ps(r)}</div><p>${r.t} min. ${need(miss(r))}</p><div class="da"><button data-a="swap" data-k="${d.k}" aria-label="Byt rätt ${d.w}">Byt rätt</button><button data-a="unplan" data-k="${d.k}" aria-label="Ta bort rätten ${d.w}">Ta bort</button></div>`:`<div class="da"><button data-a="choose" data-k="${d.k}" aria-label="Välj rätt till ${d.w}">Välj rätt</button><button data-a="swap" data-k="${d.k}" aria-label="Föreslå rätt till ${d.w}">Föreslå</button></div>`}</div></div>`}).join('')}
+  swap($('wd'),w.map(d=>{const r=W[d.k]&&find(W[d.k]);return`<div class="day ${d.i?'':'idag'}"><b>${d.i?d.w:'I dag'}<small>${d.d}</small></b><div>${r?`${foto(r.n)&&!r.ai?ph(r):''}<button class="dn" data-a="open" data-n="${esc(r.n)}">${esc(r.n)}</button><div class="ps">${ps(r)}</div><p>${r.t} min. ${need(miss(r))}</p><div class="da"><button data-a="swap" data-k="${d.k}" aria-label="Byt rätt ${d.w}">Byt rätt</button><button data-a="unplan" data-k="${d.k}" aria-label="Ta bort rätten ${d.w}">Ta bort</button></div>`:`<div class="da"><button data-a="choose" data-k="${d.k}" aria-label="Välj rätt till ${d.w}">Välj rätt</button><button data-a="swap" data-k="${d.k}" aria-label="Föreslå rätt till ${d.w}">Föreslå</button></div>`}</div></div>`}).join(''))}
 /* Föreslår en middag: få saknade varor först, slumpat bland de bästa, aldrig samma rätt två gånger i veckan */
 function suggest(not=[]){const used=new Set([...Object.values(W),...not]);const l=[...R,...A].filter(r=>r.k==='m'&&!used.has(r.n)&&(!F.veg||veg(r))&&(!F.fast||r.t<=20)).map(r=>({r,s:miss(r).length-(S.fav.includes(r.n)?.8:0)+Math.random()*1.2})).sort((a,b)=>a.s-b.s);return l[0]?.r.n}
 function render(){
@@ -530,7 +631,7 @@ function render(){
     }
   if(!L.length)h='<p style="margin-bottom:26px">Inga rätter passar. Ändra sökningen eller ta bort ett filter.</p>';
   if(A.length&&!F.fav&&!RQ)h+=grp('Förslag från Claude',A.map(r=>({r,m:miss(r)})));
-  $('recs').innerHTML=h;
+  swap($('recs'),h);$('cl').innerHTML=R.map(r=>[r.n,foto(r.n)]).filter(x=>x[1]).map(([n,f])=>`<li>${esc(n)}: ${credit(f)}</li>`).join('');
   $('aib').disabled=asking||S.have.length<2;
   $('shopl').innerHTML=S.shop.length?`<ul>${S.shop.map(i=>`<li><label class="chk"><input type="checkbox" data-a="bought" data-id="${esc(i)}">${pic(i)}<span>${esc(ing(i).name)}</span></label><button data-a="unshop" data-id="${esc(i)}" aria-label="Ta bort ${esc(ing(i).name)} från listan"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></li>`).join('')}</ul><p class="note">Bocka av när du har köpt, så flyttar varan hem till kylen.</p><div class="act"><button class="b g" data-a="copy">Kopiera listan</button></div>`:'<p>Listan är tom. Öppna en rätt och lägg till det som saknas, eller skriv en vara här ovanför.</p>';
   const dd=pd&&week().find(d=>d.k===pd);if(!dd)pd=null;$('pickd').innerHTML=dd?`<div class="pickd"><span>Välj rätt till ${dd.i?low(dd.w):'i dag'}</span><button data-a="nopick">Avbryt</button></div>`:'';
@@ -549,7 +650,7 @@ function lines(){const r=open,ul=$('dl');if(!ul)return;const a=document.activeEl
   const df=$('dd').contains(document.activeElement)?document.activeElement.dataset.k:0;$('dd').innerHTML=w.map(d=>`<button data-a="day" data-k="${d.k}" aria-pressed="${W[d.k]===r.n}" aria-label="${d.i?d.w:'I dag'}">${d.s}</button>`).join('');if(df)$('dd').querySelector(`[data-k="${df}"]`)?.focus();
   const m=miss(r).map(l=>l.ids[0]),left=m.filter(i=>!S.shop.includes(i));
   $('da').innerHTML=!m.length?'':left.length?`<button class="b" data-a="buyall">Lägg ${left.length>1?`${left.length} varor`:esc(low(ing(left[0]).name))} på inköpslistan</button>`:'<p>Det som saknas ligger på inköpslistan.</p>'}
-function show(r,p){open=r;por=p||r.p;$('dlg').innerHTML=`<div class="dh"><h2 id="dt">${esc(r.n)}</h2><p>${r.t} minuter${r.ai?', förslag från Claude':''}</p><button class="fav" data-a="fav" id="fav"></button><button class="x" data-a="close" aria-label="Stäng"><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><div class="db"><div class="por"><h3>Ingredienser</h3><div><button data-a="p-" aria-label="Färre">−</button><output id="po"></output><button data-a="p+" aria-label="Fler">+</button></div></div><ul class="dl" id="dl"></ul><p class="hint">Tog något slut? Bocka ur det, så försvinner det ur kylen.</p><div class="act" id="da"></div><div class="act" id="dp"></div><h3>Lägg i veckomenyn</h3><div class="days" id="dd"></div><h3>Gör så här</h3><ol>${r.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`;lines();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function show(r,p){open=r;por=p||r.p;$('dlg').innerHTML=`<div class="dh"><h2 id="dt">${esc(r.n)}</h2><p>${r.t} minuter${r.ai?', förslag från Claude':''}</p><button class="fav" data-a="fav" id="fav"></button><button class="x" data-a="close" aria-label="Stäng"><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>${ph(r)}<p class="cr" id="cr">${cap2(r)}</p><div class="db"><div class="por"><h3>Ingredienser</h3><div><button data-a="p-" aria-label="Färre">−</button><output id="po"></output><button data-a="p+" aria-label="Fler">+</button></div></div><ul class="dl" id="dl"></ul><p class="hint">Tog något slut? Bocka ur det, så försvinner det ur kylen.</p><div class="act" id="da"></div><div class="act" id="dp"></div><h3>Lägg i veckomenyn</h3><div class="days" id="dd"></div><h3>Gör så här</h3><ol>${r.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`;lines();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 $('dlg').addEventListener('close',()=>open=null);
 
 /* ---------- Händelser ---------- */

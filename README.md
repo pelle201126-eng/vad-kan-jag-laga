@@ -10,6 +10,7 @@ En svensk receptapp för mobil och dator. Du söker och bockar i det du har hemm
 - Filter för vegetariskt, högst 20 minuter, frukost och fika
 - Favoriter och veckomeny
 - Inköpslista med det som saknas
+- Foton på rätterna
 - Ljust och mörkt läge
 
 ## Kör appen
@@ -31,6 +32,13 @@ Recepten ligger i listan `R` i `index.html`. Varje rad har namn, minuter, typ (`
 ```
 
 `/` betyder "eller", `?` betyder att varan kan uteslutas och `|` skiljer stegen åt. Mängderna gäller 4 portioner. Varornas korta namn finns i listan `I`.
+
+## Bilder
+
+- Filerna i `foto/` kommer från [based.cooking](https://github.com/LukeSmithxyz/based.cooking), som är public domain (Unlicense). De är beskurna.
+- Övriga foton hämtas direkt från [Wikimedia Commons](https://commons.wikimedia.org). Fotograf, licens och länk står i varje recept och i appen under **Bildkällor**.
+- Några foton visar en liknande rätt. Det står i receptet när det är så.
+- Uppgifterna ligger i listan `FOTO` i `index.html`. Saknas ett foto visas de tecknade varorna i stället.
 
 ## Bra att veta
 
